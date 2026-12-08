@@ -20,6 +20,9 @@
 BEGIN_COUNTER(guidancePFH);
 
 params ["_args", "_pfID"];
+
+[QGVAR(guidanceTick),_args] call CBA_fnc_localEvent; // This is not API, and may be broken in the future
+
 _args params ["_firedEH", "_launchParams", "_flightParams", "_seekerParams", "_stateParams", "_targetData", "_navigationStateParams"];
 _firedEH params ["_shooter","","","","_ammo","","_projectile"];
 _launchParams params ["","_targetLaunchParams","","","","","_navigationType"];
@@ -69,8 +72,12 @@ if ((_pitchRate != 0 || {_yawRate != 0}) && {_profileAdjustedTargetPos isNotEqua
     private _commandedAcceleration = [_args, _timestep, _seekerTargetPos, _profileAdjustedTargetPos, _targetData, _navigationParameters] call (missionNamespace getVariable _navigationFunction);
 
     if (isNil "_commandedAcceleration") exitWith {
+        #ifdef DEBUG_MODE_FULL
         systemChat format ["Error in %1 Missile Type %2 Seeker Pos %3", _navigationFunction, typeOf _projectile, _seekerTargetPos];
         ERROR_MSG_3("_commandedAcceleration is nil! Guidance cancelled [%1 %2 %3]",_navigationFunction,typeOf _projectile,_seekerTargetPos);
+        #else
+        ERROR_3("_commandedAcceleration is nil! Guidance cancelled [%1 %2 %3]",_navigationFunction,typeOf _projectile,_seekerTargetPos);
+        #endif
     };
 
     if (GVAR(debug_drawGuidanceInfo)) then {

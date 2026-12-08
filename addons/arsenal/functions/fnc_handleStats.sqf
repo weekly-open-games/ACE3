@@ -14,7 +14,7 @@
  * None
  *
  * Public: No
-*/
+ */
 
 params ["_display", "_control", "_curSel", ["_itemCfg", configNull]];
 
@@ -101,7 +101,7 @@ private _fnc_handleStats = {
         call _fnc_hideEverything
     };
 
-    GVAR(currentStatPage) = GVAR(currentStatPage) min floor ((count _statsTab) / 5);
+    GVAR(currentStatPage) = GVAR(currentStatPage) min floor ((count _statsTab - 1) / 5);
     private _statsToDisplay = _statsTab select [GVAR(currentStatPage) * 5, 5];
 
 

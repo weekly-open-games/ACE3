@@ -11,5 +11,11 @@ PREP_RECOMPILE_END;
 GVAR(initializedStaticTypes) = [];
 GVAR(initializedVehicleTypes) = [];
 
+// Config-derived, so they hold for the whole session. Filled lazily by FUNC(compatibleMagazines) and
+// FUNC(getCarryMagazine) rather than on weapon swap, a CSW without a proxy weapon needs them too
+GVAR(vehicleMagCache) = createHashMap;
+GVAR(compatibleCarryMagsCache) = createHashMap;
+GVAR(magGroupCache) = createHashMap;
+
 ADDON = true;
 

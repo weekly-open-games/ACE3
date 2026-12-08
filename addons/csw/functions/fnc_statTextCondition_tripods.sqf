@@ -10,8 +10,8 @@
  * Whether to display stat or not <BOOL>
  *
  * Public: No
-*/
+ */
 
 params ["_config"];
 
-(configProperties [configFile >> "CfgWeapons" >> configName _config >> QUOTE(ADDON) >> "assembleTo", "true", true]) isNotEqualTo []
+(configProperties [_config >> QUOTE(ADDON) >> "assembleTo", "true", true]) isNotEqualTo []

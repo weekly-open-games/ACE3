@@ -9,7 +9,7 @@
  * 2: Mine detector config <ARRAY>
  *
  * Return Value:
- * <ARRAY>
+ * Detection result <ARRAY>
  * 0: If mine was detected <BOOL>
  * 1: Detected mine <OBJECT>
  * 2: Distance to mine <NUMBER>
@@ -22,6 +22,7 @@
 
 params ["_unit", "_detectorType", "_detectorConfig"];
 _detectorConfig params ["_detectorPosition", "_radius"];
+_radius = _radius + ( round (GVAR(BoostRadius) * 10) / 10 ); // modify by setting
 
 private _worldPosition = _unit modelToWorld (_unit selectionPosition "granat");
 
@@ -33,8 +34,7 @@ private _nearestObjects = nearestObjects [_detectorPointAGL, [], _radius];
 GVAR(debugDetector) = [_detectorPointAGL, _nearestObjects];
 #endif
 
-private _detectableClasses = uiNamespace getVariable QGVAR(detectableClasses);
-private _index = _nearestObjects findIf {(typeOf _x) in _detectableClasses && {(getModelInfo _x) select 0 != "empty.p3d"}};
+private _index = _nearestObjects findIf {(typeOf _x) in GVAR(detectableClasses) && {(getModelInfo _x) select 0 != "empty.p3d"}};
 
 // Not found
 if (_index == -1) then {

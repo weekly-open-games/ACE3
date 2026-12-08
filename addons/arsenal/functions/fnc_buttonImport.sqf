@@ -11,14 +11,14 @@
  * None
  *
  * Public: No
-*/
+ */
 
 params ["_display"];
 
 // Can be either a singular loadout or an array of loadouts
 private _extendedLoadout = if (isMultiplayer) then {
     ("ace" callExtension ["clipboard:loadout", []]) params ["_loadout", "_code"];
-    if (_code != 0) exitWith {};
+    if (_code != 0) exitWith { nil };
     parseSimpleArray _loadout
 } else {
     call compile copyFromClipboard
@@ -59,7 +59,9 @@ if (GVAR(shiftState) && {is3DEN}) then {
         // Since verification nests the extended loadout array, undo that after container recovery
         _extendedLoadout = ([GVAR(center), _extendedLoadout] call FUNC(recoverInvalidContainers)) select 0;
 
+        private _oldItemCounts = call FUNC(getLoadoutItemCounts);
         [GVAR(center), _extendedLoadout] call CBA_fnc_setLoadout;
+        [_display, -1, _oldItemCounts, call FUNC(getLoadoutItemCounts)] call FUNC(fireItemsChangedEvent);
 
         // Update current item list and unique items
         [true] call FUNC(refresh);

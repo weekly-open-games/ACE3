@@ -59,7 +59,8 @@ private _validate_preset = {
         ERROR(_errorMsg);
         _valid = false;
     };
-    if (_this select 14 < 1 || _this select 14 > 75) then {
+    // Negative values are left-hand twist
+    if (abs (_this select 14) < 1 || abs (_this select 14) > 75) then {
         private _errorMsg = format ["Invalid rifle twist: %1", _this select 14];
         ERROR(_errorMsg);
         _valid = false;
@@ -117,7 +118,7 @@ private _validate_preset = {
         if (_gun call _validate_preset) then {
             _gun set [0, (_gun select 0) select [0, 14]];
             _gun set [20, false];
-            GVAR(gunList) = GVAR(gunList) + [_gun];
+            GVAR(gunList) pushBack _gun;
         };
     };
 } forEach ("true" configClasses (configFile >> "ACE_ATragMX_Presets"));
