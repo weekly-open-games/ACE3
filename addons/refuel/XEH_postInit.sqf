@@ -3,50 +3,50 @@
 // Menus and initSource EH need to be defined before the server raises the EH on the client, otherwise it won't add the actions
 if (hasInterface) then {
     GVAR(mainAction) = [
-        QGVAR(Refuel),
-        localize LSTRING(Refuel),
+        QGVAR(refuel),
+        LLSTRING(refuel),
         QPATHTOF(ui\icon_refuel_interact.paa),
         {},
         {
             alive _target
             && {[_player, _target, [INTERACT_EXCEPTIONS]] call EFUNC(common,canInteractWith)}
-            && {REFUEL_DISABLED_FUEL != ([_target] call FUNC(getCapacity))}
+            && {REFUEL_DISABLED_FUEL != (_target call FUNC(getCapacity))}
         },
-        {}, [], [0,0,0],
+        {}, [], [0, 0, 0],
         REFUEL_ACTION_DISTANCE
     ] call EFUNC(interact_menu,createAction);
 
     GVAR(actions) = [
-        [QGVAR(TakeNozzle),
-            localize LSTRING(TakeNozzle),
+        [QGVAR(takeNozzle),
+            LLSTRING(takeNozzle),
             QPATHTOF(ui\icon_refuel_interact.paa),
-            {[_player, _target] call FUNC(TakeNozzle)},
+            {[_player, _target] call FUNC(takeNozzle)},
             {[_player, _target] call FUNC(canTakeNozzle)},
-            {}, [], [0,0,0],
+            {}, [], [0, 0, 0],
             REFUEL_ACTION_DISTANCE
         ] call EFUNC(interact_menu,createAction),
-        [QGVAR(CheckFuelCounter),
-            localize LSTRING(CheckFuelCounter),
+        [QGVAR(checkFuelCounter),
+            LLSTRING(checkFuelCounter),
             QPATHTOF(ui\icon_refuel_interact.paa),
             {[_player, _target] call FUNC(readFuelCounter)},
             {true},
-            {}, [], [0,0,0],
+            {}, [], [0, 0, 0],
             REFUEL_ACTION_DISTANCE
         ] call EFUNC(interact_menu,createAction),
-        [QGVAR(CheckFuel),
-            localize LSTRING(CheckFuel),
+        [QGVAR(checkFuel),
+            LLSTRING(checkFuel),
             QPATHTOF(ui\icon_refuel_interact.paa),
             {[_player, _target] call FUNC(checkFuel)},
             {[_player, _target] call FUNC(canCheckFuel)},
-            {}, [], [0,0,0],
+            {}, [], [0, 0, 0],
             REFUEL_ACTION_DISTANCE
         ] call EFUNC(interact_menu,createAction),
-        [QGVAR(Return),
-            localize LSTRING(Return),
+        [QGVAR(return),
+            LLSTRING(return),
             QPATHTOF(ui\icon_refuel_interact.paa),
             {[_player, _target] call FUNC(returnNozzle)},
             {[_player, _target] call FUNC(canReturnNozzle)},
-            {}, [], [0,0,0],
+            {}, [], [0, 0, 0],
             REFUEL_ACTION_DISTANCE
         ] call EFUNC(interact_menu,createAction)
     ];
@@ -60,60 +60,51 @@ if (hasInterface) then {
         GVAR(actions) = nil;
     };
 
-    ["All", "InitPost", {
-        params ["_vehicle"];
-        if (getFuelCargo _vehicle <= 0) exitWith {};
-        TRACE_1("initPost",_vehicle);
+    {
+        // Inheritance is not needed because all classes are listed
+        [_x, "InitPost", LINKFUNC(initObject), false, [], true] call CBA_fnc_addClassEventHandler;
+        [_x, "Killed", LINKFUNC(handleDestroyed), false, [], true] call CBA_fnc_addClassEventHandler;
 
-        if (local _vehicle) then {
-            _vehicle setFuelCargo 0;
-            LOG("initPost setFuelCargo");
+        if (isServer) then {
+            [_x, "Deleted", LINKFUNC(handleDestroyed), false, [], true] call CBA_fnc_addClassEventHandler;
         };
-    }, true, ["Man"], true] call CBA_fnc_addClassEventHandler;
+
+        if (_x isKindOf "AllVehicles") then {
+            [_x, "RopeBreak", LINKFUNC(handleRopeBreak), false, [], true] call CBA_fnc_addClassEventHandler;
+        };
+    } forEach (uiNamespace getVariable QGVAR(cacheRefuelCargo));
+
+    [QGVAR(helper), "RopeBreak", LINKFUNC(handleRopeBreak), false, [], true] call CBA_fnc_addClassEventHandler;
 
     if (isServer) then {
         addMissionEventHandler ["HandleDisconnect", {call FUNC(handleDisconnect)}];
+
+        [QGVAR(refuel), LINKFUNC(refuel)] call CBA_fnc_addEventHandler;
     };
 
-    private _cfgPositions = configFile >> QGVAR(positions) >> worldName;
-    if (isArray _cfgPositions) then {
-        {
-            _x params ["_class", "_positions"];
-            {
-                private _objects = _x nearObjects [_class, 30];
-                if (_objects isEqualTo []) then {
-                    WARNING_3("no pumps %1 found near %2 %3",_class,worldName,_x);
-                } else {
-                    {
-                        // terrain fuel pumps don't trigger init and must setFuelCargo on each client
-                        _x setFuelCargo 0;
-                    } forEach _objects;
-                };
-            } forEach _positions;
-        } forEach getArray _cfgPositions;
+    private _staticClasses = keys (uiNamespace getVariable QGVAR(cacheRefuelClassesStatic));
+    private _staticFound = [];
+    {
+        // Terrain and editor pumps
+        private _objects = _x allObjects 0;
 
-        // placed in editor static objects don't trigger init but synchronize fuel cargo
-        // placed in editor vehicles both trigger init and synchronize fuel cargo
-        {
-            if (getFuelCargo _x > 0 && {local _x}) then {
-                TRACE_1("allMissionObjects",_x);
-                _x setFuelCargo 0;
-            };
-        } forEach allMissionObjects "";
-    } else {
-        // here are both terrain and editor static objects
-        WARNING_2("World %1: %2 is not configured; can load slower",worldName,QGVAR(positions));
-        private _halfWorldSize = worldSize / 2;
-        private _worldCenter = [_halfWorldSize, _halfWorldSize];
-        _halfWorldSize = _halfWorldSize * sqrt 2;
-        private _baseStaticClasses = keys (uiNamespace getVariable QGVAR(cacheRefuelClassesBaseStatic));
+        if (_objects isEqualTo []) then {
+            continue;
+        };
+
+        _staticFound pushBack [_x, count _objects];
 
         {
-            {
-                _x setFuelCargo 0;
-            } forEach (_worldCenter nearObjects [_x, _halfWorldSize]);
-        } forEach _baseStaticClasses;
-    };
+            [_x, true] call FUNC(initObject);
+        } forEach _objects;
+    } forEach _staticClasses;
+    TRACE_1("init terrain",_staticFound);
+
+    [QGVAR(setFuelCargo), {
+        params ["_source", "_fuel"];
+        TRACE_2("setFuelCargo event",_fuel,_source);
+        _source setFuelCargo _fuel;
+    }] call CBA_fnc_addEventHandler;
 
     if (!hasInterface) exitWith {};
 
@@ -121,26 +112,25 @@ if (hasInterface) then {
 
     ["MouseButtonDown", LINKFUNC(onMouseButtonDown)] call CBA_fnc_addDisplayHandler;
 
-    private _staticClasses = keys (uiNamespace getVariable QGVAR(cacheRefuelClassesStatic));
-    private _baseDynamicClasses = keys (uiNamespace getVariable QGVAR(cacheRefuelClassesBaseDynamic));
-
     // init menu for config refuel vehicles
     {
         private _className = _x;
         [_className, 0, ["ACE_MainActions"], GVAR(mainAction)] call EFUNC(interact_menu,addActionToClass);
+
         {
-            [_className, 0, ["ACE_MainActions", QGVAR(Refuel)], _x] call EFUNC(interact_menu,addActionToClass);
+            [_className, 0, ["ACE_MainActions", QGVAR(refuel)], _x] call EFUNC(interact_menu,addActionToClass);
         } forEach GVAR(actions);
-        TRACE_1("add menu to static",_className);
     } forEach _staticClasses;
+
+    private _baseDynamicClasses = keys (uiNamespace getVariable QGVAR(cacheRefuelClassesBaseDynamic));
 
     {
         private _className = _x;
         [_className, 0, ["ACE_MainActions"], GVAR(mainAction), true] call EFUNC(interact_menu,addActionToClass);
+
         {
-            [_className, 0, ["ACE_MainActions", QGVAR(Refuel)], _x, true] call EFUNC(interact_menu,addActionToClass);
+            [_className, 0, ["ACE_MainActions", QGVAR(refuel)], _x, true] call EFUNC(interact_menu,addActionToClass);
         } forEach GVAR(actions);
-        TRACE_1("add menu to dynamic",_className);
     } forEach _baseDynamicClasses;
 
     #ifdef DRAW_HOOKS_POS

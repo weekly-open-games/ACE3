@@ -121,7 +121,7 @@
             <German>PRE-PLANNED</German>
             <Korean>사전 설정됨</Korean>
             <Japanese>計画目標 (PP)</Japanese>
-            <Ukrainian>ЗАЗДАЛЕГІДЬ СПЛАНОВАНИЙ</Ukrainian>
+            <Ukrainian>ЗАПЛАНОВАНА</Ukrainian>
         </Key>
         <Key ID="STR_ACE_MissileGuidance_GPS_ui_pp_short">
             <English>PP</English>
@@ -134,6 +134,14 @@
             <Japanese>PP</Japanese>
             <Ukrainian>PP</Ukrainian>
         </Key>
+        <Key ID="STR_ACE_MissileGuidance_GPS_ui_pp_tooltip">
+            <English>Ordnance will guide to the provided 10 digit grid coordinates</English>
+            <French>Le projectile sera guidé vers les coordonnées de grille à 10 chiffres fournies.</French>
+            <Spanish>La munición será guiada a las coordenadas de cuadrícula de 10 dígitos proporcionadas.</Spanish>
+            <Russian>Боеприпас будет ориентироваться на предоставленные 10-значные координаты в сетке</Russian>
+            <Japanese>兵装は指定された10桁のグリッド座標に誘導されます</Japanese>
+            <Ukrainian>Боєприпас наводиться на введені 10-значні координати сітки</Ukrainian>
+        </Key>
         <Key ID="STR_ACE_MissileGuidance_GPS_ui_too">
             <English>TARGET OF OPPORTUNITY</English>
             <French>CIBLE D'OPPORTUNITÉ</French>
@@ -144,6 +152,14 @@
             <Korean>기회 표적</Korean>
             <Japanese>臨機目標 (TOO)</Japanese>
             <Ukrainian>ЦІЛЬ ЩО ПІДВЕРНУЛАСЯ</Ukrainian>
+        </Key>
+        <Key ID="STR_ACE_MissileGuidance_GPS_ui_too_tooltip">
+            <English>Ordnance will guide to the location the targeting camera is looking at</English>
+            <French>Les armes sont guidées vers l'endroit que la caméra de visée observe</French>
+            <Spanish>La munición será guiada hacia la ubicación a la que apunta la cámara de apuntado</Spanish>
+            <Russian>Боеприпас будет направлен в то место, на которое смотрит камера наведения</Russian>
+            <Japanese>兵装はターゲティングカメラで見ている場所へ誘導されます</Japanese>
+            <Ukrainian>Боєприпас наводиться на точку, куди дивиться камера наведення</Ukrainian>
         </Key>
         <Key ID="STR_ACE_MissileGuidance_Hellfire_AGM114K">
             <English>Hellfire II AGM-114K Missile</English>
@@ -320,7 +336,7 @@
             <Chinesesimp>玩家和 AI</Chinesesimp>
             <Turkish>Oyuncular ve AI</Turkish>
             <Hungarian>Játékosok és AI</Hungarian>
-            <Ukrainian>Гравець і боти</Ukrainian>
+            <Ukrainian>Гравець і ШІ</Ukrainian>
         </Key>
         <Key ID="STR_ACE_MissileGuidance_PlayerOnly">
             <English>Player Only</English>
@@ -392,7 +408,7 @@
             <Russian>Коэф. угловой селекции ЛТЦ</Russian>
             <Korean>플레어 각도 계수</Korean>
             <Japanese>フレアの角度係数</Japanese>
-            <Ukrainian>Коеф. кутової селекції ЛТЦ</Ukrainian>
+            <Ukrainian>Коеф. кутової селекції ХТЦ</Ukrainian>
         </Key>
         <Key ID="STR_ACE_MissileGuidance_flareEffectivenessCoef_Description">
             <English>Adjust the chance that a flare defeats an IR missile. Higher gives more effective flares.</English>
@@ -410,7 +426,7 @@
             <Russian>Коэф. эффективности ЛТЦ</Russian>
             <Korean>플레어 효과 계수</Korean>
             <Japanese>フレアの効果係数</Japanese>
-            <Ukrainian>Коеф. ефективності ЛТЦ</Ukrainian>
+            <Ukrainian>Коеф. ефективності ХТЦ</Ukrainian>
         </Key>
         <Key ID="STR_ACE_MissileGuidance_keybind_down">
             <English>Missile - Down</English>
@@ -466,16 +482,6 @@
             <Korean>미사일 - 위</Korean>
             <Japanese>ミサイル - 上</Japanese>
             <Ukrainian>Ракета - Вгору</Ukrainian>
-        </Key>
-        <Key ID="STR_ACE_MissileGuidance_GPS_ui_too_tooltip">
-            <English>Ordnance will guide to the location the targeting camera is looking at</English>
-            <Japanese>兵装はターゲティングカメラで見ている場所へ誘導されます</Japanese>
-            <Russian>Боеприпас будет направлен в то место, на которое смотрит камера наведения</Russian>
-        </Key>
-        <Key ID="STR_ACE_MissileGuidance_GPS_ui_pp_tooltip">
-            <English>Ordnance will guide to the provided 10 digit grid coordinates</English>
-            <Japanese>兵装は指定された10桁のグリッド座標に誘導されます</Japanese>
-            <Russian>Боеприпас будет ориентироваться на предоставленные 10-значные координаты в сетке</Russian>
         </Key>
     </Package>
 </Project>

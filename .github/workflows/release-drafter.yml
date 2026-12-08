@@ -6,12 +6,14 @@ on:
     - master
     - wog-release
 
+permissions:
+  contents: write
+  pull-requests: read
+
 jobs:
   draft:
     runs-on: ubuntu-latest
     steps:
       - name: Release Drafter
         if: github.repository == 'acemod/ACE3'
-        uses: release-drafter/release-drafter@v6
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        uses: release-drafter/release-drafter@v7
